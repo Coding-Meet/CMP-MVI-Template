@@ -1,7 +1,7 @@
 package com.example.cmp_mvi_template.feature.product.domain.entity
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
+import androidx.room3.Entity
+import androidx.room3.PrimaryKey
 
 @Entity(tableName = "favorite_products")
 data class ProductEntity(

@@ -1,9 +1,9 @@
 package com.example.cmp_mvi_template.core.data.local.dao
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
+import androidx.room3.Dao
+import androidx.room3.Insert
+import androidx.room3.OnConflictStrategy
+import androidx.room3.Query
 import com.example.cmp_mvi_template.feature.cart.domain.entity.CartItemEntity
 import kotlinx.coroutines.flow.Flow
 

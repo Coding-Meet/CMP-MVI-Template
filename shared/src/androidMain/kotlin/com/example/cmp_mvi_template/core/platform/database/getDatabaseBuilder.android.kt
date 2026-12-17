@@ -1,10 +1,12 @@
 package com.example.cmp_mvi_template.core.platform.database
 
 import android.app.Application
-import androidx.room.Room
-import androidx.room.RoomDatabase
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import com.example.cmp_mvi_template.core.data.local.AppDatabase
 import com.example.cmp_mvi_template.core.data.local.DB_Name
+import kotlinx.coroutines.Dispatchers
 import org.koin.mp.KoinPlatform
 
 actual fun getDatabaseBuilder(): RoomDatabase.Builder<AppDatabase> {
@@ -14,4 +16,6 @@ actual fun getDatabaseBuilder(): RoomDatabase.Builder<AppDatabase> {
         context = appContext,
         name = dbFile.absolutePath
     )
+        .setDriver(BundledSQLiteDriver())
+        .setQueryCoroutineContext(Dispatchers.IO)
 }

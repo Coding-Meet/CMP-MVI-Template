@@ -2,7 +2,7 @@
 
 A beautiful, modern E-Commerce application built with Compose Multiplatform featuring MVI architecture,
 type-safe navigation, and dynamic theming. Explore products, manage favorites/wishlist, add items to cart,
-and enjoy a seamless experience across Android, Desktop, and iOS platforms powered by DummyJSON API.
+and enjoy a seamless experience across Android, Desktop, iOS, and Web (`JS` / `WasmJs`) platforms powered by DummyJSON API.
 
 <img width="1280" height="720" alt="07_grand_showcase" src="https://github.com/user-attachments/assets/0e3d97d9-7886-4f76-a533-192393113330" />
 
@@ -10,12 +10,12 @@ and enjoy a seamless experience across Android, Desktop, and iOS platforms power
 
 ### 🎯 Core Features
 
-- 📱 **Multiplatform**: Android, Desktop, and iOS support with shared business logic and UI
+- 📱 **Multiplatform**: Android, Desktop, iOS, and Web (`JS` & `WasmJs`) support with shared business logic and UI
 - 🏗️ **MVI Architecture**: Clean, unidirectional data flow (Intent/Event -> ViewModel -> State & Effect)
 - 🧭 **Type-Safe Navigation**: Kotlin Serialization-based routing with adaptive navigation (Bottom Bar & Navigation Rail)
 - 🎨 **Material 3 Design**: Modern UI with dynamic theming and Material You integration
 - 🌓 **Theme Management**: Dark / Light / System default modes + Android Dynamic Colors persisted via DataStore
-- 💾 **Offline Support**: Room Multiplatform database with SQLite for persistent favorites and shopping cart
+- 💾 **Offline Support**: Room 3 Multiplatform (`androidx.room3`) with SQLite (Bundled Driver + WebWorker OPFS Driver on Web) for persistent favorites and shopping cart
 - 🔄 **Reactive UI**: StateFlow and SharedFlow for real-time, responsive UI updates
 - 👁️ **MultiPreview Support**: Comprehensive `@ComponentPreviews`, `@AllAdaptivePreviews`, and `@PhonePreview` annotations with custom `MyThemeWrapper`
 
@@ -61,6 +61,12 @@ and enjoy a seamless experience across Android, Desktop, and iOS platforms power
 - **Desktop**: Run the Gradle task:
   ```bash
   ./gradlew :desktopApp:run
+  ```
+- **Web (WasmJs / JS)**: Run the Gradle task:
+  ```bash
+  ./gradlew :webApp:wasmJsBrowserDevelopmentRun
+  # or for JS:
+  ./gradlew :webApp:jsBrowserDevelopmentRun
   ```
 
 ---
@@ -314,9 +320,9 @@ and enjoy a seamless experience across Android, Desktop, and iOS platforms power
 - 🏗️ **Architecture**: MVI (Model-View-Intent) + Clean Architecture + Domain Use Cases
 - 🧭 **Navigation**: Jetpack Compose Navigation + Type-safe Serialization Routes
 - 📄 **Pagination**: AndroidX Paging 3
-- 🌐 **Networking**: Ktor Client (CIO / Darwin / OkHttp) + kotlinx.serialization
-- 💾 **Database**: Room Multiplatform + SQLite Bundled Driver
-- 🎨 **Theming & Preferences**: androidx.datastore (Preferences DataStore)
+- 🌐 **Networking**: Ktor Client (OkHttp / Darwin / JS) + kotlinx.serialization
+- 💾 **Database**: Room 3 (`androidx.room3` 3.0.3) + SQLite Bundled Driver & `WebWorkerSQLiteDriver` (OPFS)
+- 🎨 **Theming & Preferences**: androidx.datastore 1.3.0 (Preferences DataStore + `WebLocalStorage`)
 - 🔧 **Dependency Injection**: Koin Multiplatform
 - 🖼️ **Image Loading**: Coil3 (Async Image Loading & Memory Caching)
 
@@ -329,11 +335,13 @@ CMP-MVI-Template/
 ├── shared/                                 # ✅ KMP library — shared code for all platforms
 │   ├── build.gradle.kts                    # ➕ Gradle config (com.android.kotlin.multiplatform.library)
 │   ├── setting.preferences_pb              # 📦 Proto DataStore schema for user settings
+│   ├── sqlite-web-worker/                  # 🌐 Local NPM package for Room 3 WebWorker SQLite WASM + OPFS
 │   │
 │   └── src/
 │       ├── androidMain/                    # 🤖 Android-specific implementations (Toast, SQLite Driver, Engine)
 │       ├── iosMain/                        # 🍎 iOS-specific code (Darwin HTTP Engine, MainViewController)
-│       ├── desktopMain/                    # 🖥 Desktop-specific implementations (JVM Engine, Toast)
+│       ├── jvmMain/                        # 🖥 Desktop-specific implementations (JVM Engine, Toast)
+│       ├── webMain/                        # 🌐 Web (JS & WasmJs) implementations (WebLocalStorage, WebWorkerSQLiteDriver, Ktor JS)
 │       │
 │       ├── commonMain/                     # 🔁 Shared code between all platforms
 │       │   ├── composeResources/           # 🎨 Compose Multiplatform resources (drawables, strings)
@@ -369,6 +377,11 @@ CMP-MVI-Template/
 ├── desktopApp/                             # 🖥 Desktop entry point module
 │   ├── build.gradle.kts                    # ➕ Gradle config (Compose Desktop application)
 │   └── src/desktopMain/kotlin/             # 💻 Desktop launcher (main.kt)
+│
+├── webApp/                                 # 🌐 Web entry point module (JS & WasmJs)
+│   ├── build.gradle.kts                    # ➕ Gradle config (browser targets)
+│   ├── webpack.config.d/                   # ⚙️ COOP/COEP headers for SQLite OPFS
+│   └── src/webMain/                        # 🚀 Web launcher, index.html & styles.css
 │
 └── iosApp/                                 # 🍎 iOS Xcode project entry point
 ```
@@ -660,6 +673,12 @@ CMP-MVI-Template/
 │       │       └── toast/
 │       │           ├── IosToastManager.kt
 │       │           └── ToastManager.ios.kt
+│       ├── webMain/kotlin/com/example/cmp_mvi_template/core/platform/
+│       │   ├── database/getDatabaseBuilder.web.kt
+│       │   ├── datastore/createDataStore.web.kt
+│       │   ├── http_engine/GetHttpClientEngine.web.kt
+│       │   ├── theme/PlatformTheme.web.kt
+│       │   └── toast/ToastManager.web.kt
 │       └── commonTest/kotlin/com/example/cmp_mvi_template/
 │           └── ComposeAppCommonTest.kt
 ```
@@ -668,24 +687,17 @@ CMP-MVI-Template/
 
 ## 🎯 Next Goals
 
-Here are upcoming feature enhancements and engineering improvements planned for the project:
+Here are realistic, upcoming enhancements and engineering improvements planned for this template:
 
-- 🏷️ **Koin Annotations Integration**
-  - Integrate Koin Annotations processing (`@Single`, `@Factory`) to reduce manual DI module boilerplate.
+- 🌐 **GitHub Pages Live Demo**
+  - Deploy the Compose Multiplatform Web (`WasmJs` / `JS`) build to GitHub Pages for an instant live browser demo.
 
-- 💳 **Payment & Checkout Gateway**
-  - Integrate simulated/live payment flows (Stripe / Mock Gateway) into the checkout experience.
+- 🏷️ **Koin Annotations / Compiler Plugin**
+  - Adopt Koin Annotations (`@Single`, `@Factory`, `@KoinViewModel`) to reduce manual DI module boilerplate.
 
-- 🔔 **Push Notifications**
-  - Multiplatform push notifications for order updates and flash sale alerts.
-
-- ⚙️ **Dev Tooling & Automation Scripts**
-  - Create Gradle scripts for automatic feature module scaffolding (generating MVI contracts, ViewModel, and screen templates).
-  - Package renaming automation scripts.
-
-- 🧪 **Unit & UI Flow Testing**
-  - Comprehensive unit testing for UseCases, ViewModels, and Room DAOs.
-  - Integration with Maestro for end-to-end multiplatform UI flow tests.
+- 🧪 **Unit & UI Testing**
+  - Unit tests for UseCases, ViewModels, `ProductPagingSource`, and Room 3 DAOs (`inMemoryDatabaseBuilder`).
+  - Shared Compose Multiplatform UI tests (`compose.uiTest`) across Android, Desktop, and Web.
 
 ---
 

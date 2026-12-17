@@ -1,4 +1,5 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
@@ -19,7 +20,11 @@ plugins {
 kotlin {
     android {
         namespace = "com.example.cmp_mvi_template.shared"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) {
+                minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+            }
+        }
         minSdk = libs.versions.android.minSdk.get().toInt()
         androidResources { enable = true }
         compilerOptions {
@@ -46,11 +51,20 @@ kotlin {
     }
 
     jvm()
-
+    js {
+        browser()
+        binaries.executable()
+    }
+    @OptIn(ExperimentalWasmDsl::class)
+    wasmJs {
+        browser()
+        binaries.executable()
+    }
     sourceSets {
 
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
+            implementation(libs.compose.uiTooling)
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.core.splashscreen)
 
@@ -60,6 +74,7 @@ kotlin {
 
             implementation(libs.ktor.client.okhttp)
             implementation(libs.kotlinx.coroutines.android)
+            implementation(libs.androidx.sqlite.bundled)
         }
 
         commonMain.dependencies {
@@ -103,9 +118,8 @@ kotlin {
             implementation(libs.datastore.preferences)
             implementation(libs.datastore.core)
 
-            // Room
+            // Room 3
             implementation(libs.androidx.room.runtime)
-            implementation(libs.androidx.sqlite.bundled)
 
             // Koin — dependency injection
             api(libs.koin.core)
@@ -134,10 +148,23 @@ kotlin {
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.jsystemthemedetector)
+            implementation(libs.androidx.sqlite.bundled)
         }
 
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
+            implementation(libs.androidx.sqlite.bundled)
+        }
+        webMain.dependencies {
+            implementation(libs.ktor.client.js)
+            implementation(libs.androidx.sqlite.web)
+            npm("sqlite-web-worker", layout.projectDirectory.dir("sqlite-web-worker").asFile)
+        }
+        jsMain.dependencies {
+            implementation(libs.wrappers.browser)
+        }
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.androidx.testRunner)
         }
     }
 }
@@ -151,6 +178,8 @@ dependencies {
     add("kspJvm", libs.androidx.room.compiler)
     add("kspIosArm64", libs.androidx.room.compiler)
     add("kspIosSimulatorArm64", libs.androidx.room.compiler)
+    add("kspJs", libs.androidx.room.compiler)
+    add("kspWasmJs", libs.androidx.room.compiler)
 }
 
 compose.resources {
@@ -158,7 +187,7 @@ compose.resources {
     generateResClass = always
 }
 
-room {
+room3 {
     schemaDirectory("$projectDir/schemas")
 }
 

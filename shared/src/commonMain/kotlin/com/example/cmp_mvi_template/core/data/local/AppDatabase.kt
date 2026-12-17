@@ -1,8 +1,8 @@
 package com.example.cmp_mvi_template.core.data.local
 
-import androidx.room.ConstructedBy
-import androidx.room.Database
-import androidx.room.RoomDatabase
+import androidx.room3.ConstructedBy
+import androidx.room3.Database
+import androidx.room3.RoomDatabase
 import com.example.cmp_mvi_template.core.data.local.dao.CartDao
 import com.example.cmp_mvi_template.core.data.local.dao.ProductDao
 import com.example.cmp_mvi_template.feature.cart.domain.entity.CartItemEntity

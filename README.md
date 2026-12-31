@@ -18,6 +18,7 @@ and enjoy a seamless experience across Android, Desktop, iOS, and Web (`JS` / `W
 - 💾 **Offline Support**: Room 3 Multiplatform (`androidx.room3`) with SQLite (Bundled Driver + WebWorker OPFS Driver on Web) for persistent favorites and shopping cart
 - 🔄 **Reactive UI**: StateFlow and SharedFlow for real-time, responsive UI updates
 - 👁️ **MultiPreview Support**: Comprehensive `@ComponentPreviews`, `@AllAdaptivePreviews`, and `@PhonePreview` annotations with custom `MyThemeWrapper`
+- 🧪 **Unit & UI Testing**: Shared `commonTest` (UseCases, `ProductPagingSource`, ViewModels, Compose UI tests) and `jvmTest` (Room 3 in-memory DAOs)
 
 ### 🛍️ Product & E-Commerce Features
 
@@ -368,7 +369,8 @@ CMP-MVI-Template/
 │       │           ├── setting/            # ⚙️ Theme Selection & Dynamic Colors
 │       │           └── sample_example/     # 🧪 Reference MVI feature template
 │       │
-│       └── commonTest/                     # 🧪 Shared unit tests
+│       ├── commonTest/                     # 🧪 Shared unit & Compose UI tests
+│       └── jvmTest/                        # 🧪 Room 3 in-memory DAO tests
 │
 ├── androidApp/                             # 🤖 Android entry point module
 │   ├── build.gradle.kts                    # ➕ Gradle config (com.android.application)
@@ -679,8 +681,51 @@ CMP-MVI-Template/
 │       │   ├── http_engine/GetHttpClientEngine.web.kt
 │       │   ├── theme/PlatformTheme.web.kt
 │       │   └── toast/ToastManager.web.kt
-│       └── commonTest/kotlin/com/example/cmp_mvi_template/
-│           └── ComposeAppCommonTest.kt
+│       ├── commonTest/kotlin/com/example/cmp_mvi_template/
+│       │   ├── ComposeAppCommonTest.kt
+│       │   ├── fakes/
+│       │   │   ├── FakeAuthRepository.kt
+│       │   │   ├── FakeCartRepository.kt
+│       │   │   ├── FakeProductRepository.kt
+│       │   │   └── InMemoryPreferencesDataStore.kt
+│       │   └── feature/
+│       │       ├── auth/
+│       │       │   ├── domain/usecase/AuthUseCasesTest.kt
+│       │       │   └── presentation/screen/AuthViewModelTest.kt
+│       │       ├── cart/
+│       │       │   ├── data/repository/CartRepositoryImplTest.kt
+│       │       │   ├── domain/usecase/CartUseCasesTest.kt
+│       │       │   └── presentation/
+│       │       │       ├── component/
+│       │       │       │   ├── CartItemCardTest.kt
+│       │       │       │   ├── CartSummaryCardTest.kt
+│       │       │       │   ├── CheckoutSuccessDialogTest.kt
+│       │       │       │   └── EmptyCartScreenTest.kt
+│       │       │       └── screen/CartViewModelTest.kt
+│       │       ├── onboarding/presentation/screen/OnboardingViewModelTest.kt
+│       │       ├── product/
+│       │       │   ├── domain/usecase/ProductUseCasesTest.kt
+│       │       │   └── presentation/
+│       │       │       ├── component/ProductCardTest.kt
+│       │       │       ├── favorites/screen/FavoritesViewModelTest.kt
+│       │       │       ├── product_details/
+│       │       │       │   ├── component/
+│       │       │       │   │   ├── ProductInfoSectionTest.kt
+│       │       │       │   │   ├── ProductReviewsSectionTest.kt
+│       │       │       │   │   └── ProductSpecsSectionTest.kt
+│       │       │       │   └── screen/ProductDetailsViewModelTest.kt
+│       │       │       └── product_list/
+│       │       │           ├── component/
+│       │       │           │   ├── CategoryChipsRowTest.kt
+│       │       │           │   └── SortOptionsContentTest.kt
+│       │       │           ├── paging/ProductPagingSourceTest.kt
+│       │       │           └── screen/ProductListViewModelTest.kt
+│       │       ├── setting/presentation/screen/SettingViewModelTest.kt
+│       │       └── splash/presentation/screen/SplashViewModelTest.kt
+│       └── jvmTest/kotlin/com/example/cmp_mvi_template/
+│           └── core/data/local/dao/
+│               ├── CartDaoTest.kt
+│               └── ProductDaoTest.kt
 ```
 
 ---
@@ -694,10 +739,6 @@ Here are realistic, upcoming enhancements and engineering improvements planned f
 
 - 🏷️ **Koin Annotations / Compiler Plugin**
   - Adopt Koin Annotations (`@Single`, `@Factory`, `@KoinViewModel`) to reduce manual DI module boilerplate.
-
-- 🧪 **Unit & UI Testing**
-  - Unit tests for UseCases, ViewModels, `ProductPagingSource`, and Room 3 DAOs (`inMemoryDatabaseBuilder`).
-  - Shared Compose Multiplatform UI tests (`compose.uiTest`) across Android, Desktop, and Web.
 
 ---
 

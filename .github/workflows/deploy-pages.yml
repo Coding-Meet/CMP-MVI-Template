@@ -36,7 +36,8 @@ jobs:
       - name: Create local.properties for BuildKonfig
         run: |
           if [ ! -f local.properties ]; then
-            echo "Is_Debug_Build=false" > local.properties
+            echo "API_KEY=" > local.properties
+            echo "Is_Debug_Build=false" >> local.properties
           fi
 
       - name: Build WasmJs production distribution

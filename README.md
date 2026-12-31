@@ -4,6 +4,8 @@ A beautiful, modern E-Commerce application built with Compose Multiplatform feat
 type-safe navigation, and dynamic theming. Explore products, manage favorites/wishlist, add items to cart,
 and enjoy a seamless experience across Android, Desktop, iOS, and Web (`JS` / `WasmJs`) platforms powered by DummyJSON API.
 
+[![Live Web Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-0077B5?style=for-the-badge&logo=github&logoColor=white)](https://coding-meet.github.io/CMP-MVI-Template/)
+
 <img width="1280" height="720" alt="07_grand_showcase" src="https://github.com/user-attachments/assets/0e3d97d9-7886-4f76-a533-192393113330" />
 
 ## ✨ Features
@@ -733,9 +735,6 @@ CMP-MVI-Template/
 ## 🎯 Next Goals
 
 Here are realistic, upcoming enhancements and engineering improvements planned for this template:
-
-- 🌐 **GitHub Pages Live Demo**
-  - Deploy the Compose Multiplatform Web (`WasmJs` / `JS`) build to GitHub Pages for an instant live browser demo.
 
 - 🏷️ **Koin Annotations / Compiler Plugin**
   - Adopt Koin Annotations (`@Single`, `@Factory`, `@KoinViewModel`) to reduce manual DI module boilerplate.

@@ -41,7 +41,7 @@ jobs:
           fi
 
       - name: Build WasmJs production distribution
-        run: ./gradlew kotlinWasmUpgradeYarnLock :webApp:wasmJsBrowserDistribution
+        run: ./gradlew :webApp:wasmJsBrowserDistribution -x kotlinWasmStoreYarnLock
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
